@@ -1,0 +1,33 @@
+extends verilog
+
+# SystemVerilog 专用高效模板（覆盖 always_ff / always_comb）
+
+snippet alff "SystemVerilog always_ff" b
+always_ff @(posedge ${1:clk} or negedge ${2:rst_n}) begin
+    if (!${2:rst_n}) begin
+        ${3:q} <= ${4:'0};
+    end else begin
+        ${0}
+    end
+end
+endsnippet
+
+snippet alcomb "SystemVerilog always_comb" b
+always_comb begin
+    ${0}
+end
+endsnippet
+
+snippet modsv "SystemVerilog Module with logic ports" b
+module ${1:`!p snip.rv = snip.basename or "my_module"`} #(
+    parameter int ${2:WIDTH} = ${3:8}
+)(
+    input  logic                  clk,
+    input  logic                  rst_n,
+    ${4:// ports}
+);
+
+    ${0}
+
+endmodule
+endsnippet

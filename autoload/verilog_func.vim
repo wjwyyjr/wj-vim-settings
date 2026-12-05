@@ -5,7 +5,7 @@
 "   Desc:       function for verilog/systemverilog
 "   Author:     Bruce Wang
 "   Email:      wjwyyjr@gmail.com
-"   LastChange: 2025-05-11 02:58:48
+"   LastChange: 2026-12-05
 "   History:    2025-05-11 Create by Bruce Wang
 " *****************************************************************************
 function! verilog_func#AddVerilogFileDir()
@@ -14,3 +14,69 @@ function! verilog_func#AddVerilogFileDir()
     call append(line(".") + 2, '//verilog-library-directories-recursive:0' )
 endfunction
 
+" 向上查找工程中的 .ale_verilator.opt 或 filelist.f，提取包含目录(-I/-y)供 ALE Verilator 使用
+function! verilog_func#GetVerilatorOptions() abort
+    let l:base_opts = '-I/home/wj/IC_Design --lint-only -Wall'
+    let l:cur_dir = expand('%:p:h')
+    if empty(l:cur_dir)
+        return l:base_opts
+    endif
+
+    " 1. 优先读取项目根自定义的 .ale_verilator.opt
+    let l:opt_file = findfile('.ale_verilator.opt', l:cur_dir . ';')
+    if !empty(l:opt_file) && filereadable(l:opt_file)
+        let l:custom_lines = filter(readfile(l:opt_file), {_, v -> v !~# '^\s*$' && v !~# '^\s*#'})
+        if !empty(l:custom_lines)
+            return join(l:custom_lines, ' ') . ' --lint-only -Wall'
+        endif
+    endif
+
+    " 2. 查找 filelist.f 提取搜索目录 (-y / +incdir+)，避免直接 -f 引起当前缓冲区模块重定义报错
+    let l:flist = ''
+    for l:candidate in ['filelist.f', 'rtl/filelist.f', 'filelist/filelist.f']
+        let l:found = findfile(l:candidate, l:cur_dir . ';')
+        if !empty(l:found) && filereadable(l:found)
+            let l:flist = fnamemodify(l:found, ':p')
+            break
+        endif
+    endfor
+
+    if empty(l:flist)
+        return l:base_opts
+    endif
+
+    let l:flist_dir = fnamemodify(l:flist, ':h')
+    let l:dirs = {}
+    for l:raw in readfile(l:flist)
+        let l:line = trim(l:raw)
+        if empty(l:line) || l:line =~# '^//' || l:line =~# '^#'
+            continue
+        endif
+        if l:line =~# '^+incdir+'
+            let l:inc = substitute(l:line, '^+incdir+', '', '')
+            let l:abs = l:inc =~# '^/' ? l:inc : simplify(l:flist_dir . '/' . l:inc)
+            if isdirectory(l:abs)
+                let l:dirs[l:abs] = 1
+            endif
+        elseif l:line =~# '^-y\s\+'
+            let l:ydir = substitute(l:line, '^-y\s\+', '', '')
+            let l:abs = l:ydir =~# '^/' ? l:ydir : simplify(l:flist_dir . '/' . l:ydir)
+            if isdirectory(l:abs)
+                let l:dirs[l:abs] = 1
+            endif
+        elseif l:line !~# '^[-+]'
+            let l:fpath = l:line =~# '^/' ? l:line : simplify(l:flist_dir . '/' . l:line)
+            let l:fdir = fnamemodify(l:fpath, ':h')
+            if isdirectory(l:fdir)
+                let l:dirs[l:fdir] = 1
+            endif
+        endif
+    endfor
+
+    let l:extra = []
+    for l:d in keys(l:dirs)
+        call add(l:extra, '-I' . shellescape(l:d) . ' -y ' . shellescape(l:d))
+    endfor
+
+    return empty(l:extra) ? l:base_opts : (l:base_opts . ' ' . join(l:extra, ' '))
+endfunction

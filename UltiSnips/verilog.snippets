@@ -1,0 +1,126 @@
+# RTL / Verilog 常用 UltiSnips 模板
+
+snippet mod "Parameterized Verilog Module" b
+module ${1:`!p snip.rv = snip.basename or "my_module"`} #(
+    parameter ${2:WIDTH} = ${3:8}
+)(
+    input  wire                  clk,
+    input  wire                  rst_n,
+    ${4:// ports}
+);
+
+    ${0}
+
+endmodule
+endsnippet
+
+snippet alff "Always posedge clk negedge rst_n" b
+always @(posedge ${1:clk} or negedge ${2:rst_n}) begin
+    if (!${2:rst_n}) begin
+        ${3:q} <= ${4:'0};
+    end else begin
+        ${0}
+    end
+end
+endsnippet
+
+snippet alpos "Always posedge clk (sync)" b
+always @(posedge ${1:clk}) begin
+    ${0}
+end
+endsnippet
+
+snippet alcomb "Always combinational" b
+always @(*) begin
+    ${0}
+end
+endsnippet
+
+snippet param "Parameter declaration" b
+parameter ${1:NAME} = ${2:0};$0
+endsnippet
+
+snippet lparam "Localparam declaration" b
+localparam ${1:NAME} = ${2:0};$0
+endsnippet
+
+snippet forgen "Generate for loop" b
+genvar ${1:i};
+generate
+    for (${1:i} = 0; ${1:i} < ${2:N}; ${1:i} = ${1:i} + 1) begin : gen_${3:blk}
+        ${0}
+    end
+endgenerate
+endsnippet
+
+snippet fsm3 "Three-stage FSM skeleton" b
+localparam [${1:1}:0]
+    S_IDLE = ${2:2'd0},
+    S_RUN  = ${3:2'd1},
+    S_DONE = ${4:2'd2};
+
+reg [${1:1}:0] cur_state;
+reg [${1:1}:0] next_state;
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        cur_state <= S_IDLE;
+    end else begin
+        cur_state <= next_state;
+    end
+end
+
+always @(*) begin
+    next_state = cur_state;
+    case (cur_state)
+        S_IDLE: begin
+            if (${5:start}) next_state = S_RUN;
+        end
+        S_RUN: begin
+            if (${6:done}) next_state = S_DONE;
+        end
+        S_DONE: begin
+            next_state = S_IDLE;
+        end
+        default: next_state = S_IDLE;
+    endcase
+end
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        ${0}
+    end else begin
+        case (cur_state)
+            S_IDLE: ;
+            S_RUN:  ;
+            S_DONE: ;
+            default: ;
+        endcase
+    end
+end
+endsnippet
+
+snippet tb "Basic Testbench skeleton" b
+`timescale 1ns/1ps
+
+module tb_${1:`!p snip.rv = snip.basename or "dut"`};
+
+    reg clk;
+    reg rst_n;
+
+    initial begin
+        clk = 1'b0;
+        forever #5 clk = ~clk;
+    end
+
+    initial begin
+        rst_n = 1'b0;
+        #25;
+        rst_n = 1'b1;
+        ${0}
+        #1000;
+        $finish;
+    end
+
+endmodule
+endsnippet
