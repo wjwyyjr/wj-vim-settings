@@ -31,4 +31,5 @@ endif
 
 " my own func
 nnoremap <buffer> <leader>if  :call verilog_func#AddVerilogFileDir()<CR>
-nnoremap <buffer> <leader>v   :call verilog_func#FormatVerilog()<CR>
+nnoremap <buffer> <leader>v   :call verilog_func#FormatVerilog(0)<CR>
+xnoremap <buffer> <leader>v   :call verilog_func#FormatVerilog(1)<CR>

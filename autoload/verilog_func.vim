@@ -14,8 +14,9 @@ function! verilog_func#AddVerilogFileDir()
     call append(line(".") + 2, '//verilog-library-directories-recursive:0' )
 endfunction
 
-function! verilog_func#FormatVerilog() abort
-    silent! execute '!verilog-format --inplace --column_limit=200 --indentation_spaces=4'
+function! verilog_func#FormatVerilog(...) range abort
+    let l:use_range = a:0 > 0 ? a:1 : 0
+    let l:cmd = 'verilog-format --failsafe_success=false --column_limit=200 --indentation_spaces=4'
                 \ . ' --assignment_statement_alignment=align'
                 \ . ' --case_items_alignment=align'
                 \ . ' --class_member_variable_alignment=align'
@@ -33,8 +34,33 @@ function! verilog_func#FormatVerilog() abort
                 \ . ' --port_declarations_right_align_packed_dimensions=true'
                 \ . ' --port_declarations_right_align_unpacked_dimensions=true'
                 \ . ' --struct_union_members_alignment=align'
-                \ . ' --wrap_end_else_clauses=true ' . shellescape(expand('%:p'))
-    checktime
+                \ . ' --wrap_end_else_clauses=true'
+
+    if l:use_range
+        let l:cmd .= ' --lines=' . a:firstline . '-' . a:lastline
+    endif
+    let l:cmd .= ' -'
+
+    let l:view = winsaveview()
+    let l:lines = getline(1, '$')
+    let l:formatted = systemlist(l:cmd, l:lines)
+
+    if v:shell_error != 0 || empty(l:formatted)
+        echohl WarningMsg
+        echom 'verilog-format 格式化失败，请检查语法错误'
+        echohl None
+        return
+    endif
+
+    if l:formatted !=# l:lines
+        let l:old_len = line('$')
+        call setline(1, l:formatted)
+        if len(l:formatted) < l:old_len
+            silent! undojoin
+            silent! execute (len(l:formatted) + 1) . ',$delete _'
+        endif
+    endif
+    call winrestview(l:view)
 endfunction
 
 " 向上查找工程中的 .ale_verilator.opt 或 filelist.f，提取包含目录(-I/-y)供 ALE Verilator 使用
