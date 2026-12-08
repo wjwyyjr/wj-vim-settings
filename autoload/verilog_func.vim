@@ -14,6 +14,29 @@ function! verilog_func#AddVerilogFileDir()
     call append(line(".") + 2, '//verilog-library-directories-recursive:0' )
 endfunction
 
+function! verilog_func#FormatVerilog() abort
+    silent! execute '!verilog-format --inplace --column_limit=200 --indentation_spaces=4'
+                \ . ' --assignment_statement_alignment=align'
+                \ . ' --case_items_alignment=align'
+                \ . ' --class_member_variable_alignment=align'
+                \ . ' --distribution_items_alignment=align'
+                \ . ' --enum_assignment_statement_alignment=align'
+                \ . ' --formal_parameters_alignment=align'
+                \ . ' --formal_parameters_indentation=indent'
+                \ . ' --module_net_variable_alignment=align'
+                \ . ' --named_parameter_alignment=align'
+                \ . ' --named_parameter_indentation=indent'
+                \ . ' --named_port_alignment=align'
+                \ . ' --named_port_indentation=indent'
+                \ . ' --port_declarations_alignment=align'
+                \ . ' --port_declarations_indentation=indent'
+                \ . ' --port_declarations_right_align_packed_dimensions=true'
+                \ . ' --port_declarations_right_align_unpacked_dimensions=true'
+                \ . ' --struct_union_members_alignment=align'
+                \ . ' --wrap_end_else_clauses=true ' . shellescape(expand('%:p'))
+    checktime
+endfunction
+
 " 向上查找工程中的 .ale_verilator.opt 或 filelist.f，提取包含目录(-I/-y)供 ALE Verilator 使用
 function! verilog_func#GetVerilatorOptions() abort
     let l:base_opts = '-I/home/wj/IC_Design --lint-only -Wall'

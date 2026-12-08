@@ -22,7 +22,7 @@ setlocal suffixesadd+=.sv,.svh,.v,.vh
 let b:ale_verilog_verilator_options = verilog_func#GetVerilatorOptions()
 
 " 一键调用 iverilog 异步编译当前文件，报错直接导入 Quickfix 跳转
-nnoremap <buffer> <leader>rc :compiler iverilog \| AsyncRun iverilog -g2012 -Wall -o /tmp/vim_iverilog.out %:p<CR>
+nnoremap <buffer> <leader>mc :compiler iverilog \| AsyncRun iverilog -g2012 -Wall -o /tmp/vim_iverilog.out %:p<CR>
 
 " Plug: auto-pairs
 if exists('g:AutoPairsLoaded')
@@ -31,12 +31,4 @@ endif
 
 " my own func
 nnoremap <buffer> <leader>if  :call verilog_func#AddVerilogFileDir()<CR>
-
-nnoremap <buffer> <leader>v  :!verilog-format --inplace --column_limit=200 --indentation_spaces=4 --assignment_statement_alignment=align 
-            \--case_items_alignment=align --class_member_variable_alignment=align --distribution_items_alignment=align 
-            \--enum_assignment_statement_alignment=align --formal_parameters_alignment=align --formal_parameters_indentation=indent 
-            \--module_net_variable_alignment=align --named_parameter_alignment=align --named_parameter_indentation=indent 
-            \--named_port_alignment=align  --named_port_indentation=indent --port_declarations_alignment=align  
-            \--port_declarations_indentation=indent --port_declarations_right_align_packed_dimensions=true 
-            \--port_declarations_right_align_unpacked_dimensions=true --struct_union_members_alignment=align 
-            \--wrap_end_else_clauses=true %<CR>
+nnoremap <buffer> <leader>v   :call verilog_func#FormatVerilog()<CR>
