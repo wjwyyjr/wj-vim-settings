@@ -43,6 +43,7 @@ function! which_key_config#Setup() abort
     let g:which_key_map['u'] = '跳至声明 / [V]例化起始'
     let g:which_key_map['U'] = '跳至函数实现'
     let g:which_key_map['y'] = '复制函数声明'
+    let g:which_key_map['z'] = '最大化/还原当前分屏'
 
     " Tabular 快速对齐提示
     let g:which_key_map['=']  = '按 = 号垂直对齐'
@@ -116,8 +117,9 @@ function! which_key_config#Setup() abort
     " 二级中文分组菜单（纯前缀键，按下后进入子菜单）
     let g:which_key_map.c = {
                 \ 'name' : '+检查与代码注释',
-                \ 'k' : 'ALE 异步语法检查',
-                \ 'q' : '重置 ALE 错误标记',
+                \ 'k' : '开启 ALE 并立即检查',
+                \ 't' : '切换 ALE 开/关状态',
+                \ 'q' : '关闭 ALE 并清空标记',
                 \ 'c' : '注释/反注释当前行',
                 \ 'u' : '取消注释',
                 \ 'l' : '左对齐注释',
